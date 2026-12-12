@@ -2,54 +2,79 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-
-  <meta name="theme-color" content="#166534">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-
-  <title>Absensi Pengajar Al-Bahjah</title>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tes Koneksi Absensi Al-Bahjah</title>
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #f0fdf4;
-    }
-
     body {
       font-family: Arial, sans-serif;
-    }
-
-    iframe {
-      display: block;
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      border: 0;
-      margin: 0;
-      padding: 0;
+      padding: 25px;
+      text-align: center;
       background: #f0fdf4;
+    }
+    button {
+      padding: 14px 22px;
+      background: #166534;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    #hasil {
+      margin-top: 20px;
+      overflow-wrap: anywhere;
     }
   </style>
 </head>
-
 <body>
 
+  <h2>Absensi Pengajar Al-Bahjah</h2>
+  <p>Tes koneksi ke server absensi.</p>
+
+  <button onclick="tesKoneksi()">TES KONEKSI</button>
+  <div id="hasil"></div>
+
   <iframe
-    src="https://script.google.com/a/macros/albahjah.or.id/s/AKfycbyM3KqY787HXw4aBiC6gayX6KOoNTbldgfuDxpUJPsjkVZk5q0GbApEXIymEvf-RL9l/exec"
-    title="Absensi Pengajar Al-Bahjah"
-    allow="camera; geolocation"
-    allowfullscreen>
+    id="bridge"
+    src="https://script.google.com/macros/s/AKfycbyI-txj8YCIsIcbs3D7QGOT2llYDIow6cnaRAJhjL5zKSdxFKTV-ZeccciUjYp7Qut9/exec?page=bridge"
+    style="position:absolute;width:1px;height:1px;opacity:0;border:0;">
   </iframe>
+
+  <script>
+    const bridge = document.getElementById('bridge');
+    let nomorTes = 0;
+
+    window.addEventListener('message', function(event) {
+      if (event.source !== bridge.contentWindow) return;
+
+      const data = event.data;
+      if (!data || data.type !== 'ABSENSI_API_RESULT') return;
+
+      document.getElementById('hasil').innerText =
+        data.success
+          ? 'BERHASIL! GitHub terhubung ke Apps Script.'
+          : 'Bridge merespons, tetapi fungsi menghasilkan pesan: ' + data.error;
+    });
+
+    function tesKoneksi() {
+      nomorTes++;
+
+      document.getElementById('hasil').innerText = 'Sedang menghubungkan...';
+
+      bridge.contentWindow.postMessage({
+        type: 'ABSENSI_API',
+        id: 'tes-' + nomorTes,
+        functionName: 'cariPengajar',
+        args: ['TES_KONEKSI']
+      }, '*');
+
+      setTimeout(function() {
+        const hasil = document.getElementById('hasil');
+        if (hasil.innerText === 'Sedang menghubungkan...') {
+          hasil.innerText = 'Belum ada respons. Periksa koneksi Bridge.';
+        }
+      }, 15000);
+    }
+  </script>
 
 </body>
 </html>
