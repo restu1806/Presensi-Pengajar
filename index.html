@@ -78,6 +78,18 @@
       }, 15000);
     }
   </script>
-
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js')
+      .then(function () {
+        console.log('PWA Absensi Al-Bahjah aktif');
+      })
+      .catch(function (error) {
+        console.log('PWA gagal:', error);
+      });
+  });
+}
+</script>
 </body>
 </html>
