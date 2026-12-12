@@ -2,94 +2,75 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#166534">
-<link rel="apple-touch-icon" href="icon-192.png">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tes Koneksi Absensi Al-Bahjah</title>
+
+  <title>Absensi Pengajar Al-Bahjah</title>
+
+  <meta name="theme-color" content="#166534">
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+
   <style>
-    body {
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
       font-family: Arial, sans-serif;
-      padding: 25px;
-      text-align: center;
       background: #f0fdf4;
     }
-    button {
-      padding: 14px 22px;
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .tombol {
+      position: fixed;
+      bottom: 15px;
+      right: 15px;
+      z-index: 10;
       background: #166534;
       color: white;
-      border: 0;
-      border-radius: 8px;
-      font-size: 16px;
-    }
-    #hasil {
-      margin-top: 20px;
-      overflow-wrap: anywhere;
+      padding: 12px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 13px;
+      box-shadow: 0 2px 8px #888;
     }
   </style>
 </head>
+
 <body>
 
-  <h2>Absensi Pengajar Al-Bahjah</h2>
-  <p>Tes koneksi ke server absensi.</p>
-
-  <button onclick="tesKoneksi()">TES KONEKSI</button>
-  <div id="hasil"></div>
-
   <iframe
-    id="bridge"
-    src="https://script.google.com/macros/s/AKfycbyI-txj8YCIsIcbs3D7QGOT2llYDIow6cnaRAJhjL5zKSdxFKTV-ZeccciUjYp7Qut9/exec?page=bridge"
-    style="position:absolute;width:1px;height:1px;opacity:0;border:0;">
+    src="https://script.google.com/macros/s/AKfycbyI-txj8YCIsIcbs3D7QGOT2llYDIow6cnaRAJhjL5zKSdxFKTV-ZeccciUjYp7Qut9/exec"
+    allow="camera; geolocation"
+    allowfullscreen>
   </iframe>
 
+  <a
+    class="tombol"
+    href="https://script.google.com/macros/s/AKfycbyI-txj8YCIsIcbs3D7QGOT2llYDIow6cnaRAJhjL5zKSdxFKTV-ZeccciUjYp7Qut9/exec"
+    target="_blank">
+    Buka Aplikasi Langsung
+  </a>
+
   <script>
-    const bridge = document.getElementById('bridge');
-    let nomorTes = 0;
-
-    window.addEventListener('message', function(event) {
-      if (event.source !== bridge.contentWindow) return;
-
-      const data = event.data;
-      if (!data || data.type !== 'ABSENSI_API_RESULT') return;
-
-      document.getElementById('hasil').innerText =
-        data.success
-          ? 'BERHASIL! GitHub terhubung ke Apps Script.'
-          : 'Bridge merespons, tetapi fungsi menghasilkan pesan: ' + data.error;
-    });
-
-    function tesKoneksi() {
-      nomorTes++;
-
-      document.getElementById('hasil').innerText = 'Sedang menghubungkan...';
-
-      bridge.contentWindow.postMessage({
-        type: 'ABSENSI_API',
-        id: 'tes-' + nomorTes,
-        functionName: 'cariPengajar',
-        args: ['TES_KONEKSI']
-      }, '*');
-
-      setTimeout(function() {
-        const hasil = document.getElementById('hasil');
-        if (hasil.innerText === 'Sedang menghubungkan...') {
-          hasil.innerText = 'Belum ada respons. Periksa koneksi Bridge.';
-        }
-      }, 15000);
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js');
+      });
     }
   </script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js')
-      .then(function () {
-        console.log('PWA Absensi Al-Bahjah aktif');
-      })
-      .catch(function (error) {
-        console.log('PWA gagal:', error);
-      });
-  });
-}
-</script>
+
 </body>
 </html>
