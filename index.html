@@ -206,14 +206,14 @@ async function mulaiScannerPWA() {
         }
 
         // Kirim token ke Apps Script
-        frame.contentWindow.postMessage({
-          type: 'QR_SCANNED',
-          token: token
-        }, '*');
+       // Tutup kamera, lalu kirim token melalui URL
+hentikanScannerPWA().then(function() {
 
-        hentikanScannerPWA();
+  frame.src =
+    'https://script.google.com/macros/s/AKfycbyI-txj8YCIsIcbs3D7QGOT2llYDIow6cnaRAJhjL5zKSdxFKTV-ZeccciUjYp7Qut9/exec?token='
+    + encodeURIComponent(token);
 
-      }
+});
 
     );
 
