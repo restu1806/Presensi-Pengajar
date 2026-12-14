@@ -139,9 +139,6 @@ let qrDiproses = false;
 window.addEventListener('message', function(event) {
 
   // Pastikan pesan berasal dari iframe aplikasi
-  if (event.source !== frame.contentWindow) {
-    return;
-  }
 
   if (!event.data) return;
 
