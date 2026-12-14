@@ -11,6 +11,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
 
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
   <style>
     * {
       margin: 0;
@@ -46,16 +48,72 @@
       font-size: 13px;
       box-shadow: 0 2px 8px #888;
     }
+
+    #qrOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0,0,0,0.9);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    #qrOverlay[hidden] {
+      display: none;
+    }
+
+    #qrBox {
+      background: white;
+      width: 100%;
+      max-width: 450px;
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+    }
+
+    #qrBox h3 {
+      margin-bottom: 15px;
+      color: #166534;
+    }
+
+    #qr-reader {
+      width: 100%;
+    }
+
+    #btnTutupQR {
+      margin-top: 15px;
+      background: #64748b;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
   </style>
 </head>
 
 <body>
 
   <iframe
-  src="https://script.google.com/macros/s/AKfycbyI-txj8YCIsIcbs3D7QGOT2llYDIow6cnaRAJhjL5zKSdxFKTV-ZeccciUjYp7Qut9/exec"
-  allow="camera *; geolocation *"
-  allowfullscreen>
-</iframe>
+    id="appFrame"
+    src="https://script.google.com/macros/s/AKfycbyI-txj8YCIsIcbs3D7QGOT2llYDIow6cnaRAJhjL5zKSdxFKTV-ZeccciUjYp7Qut9/exec"
+    allow="camera; geolocation"
+    allowfullscreen>
+  </iframe>
+
+  <div id="qrOverlay" hidden>
+    <div id="qrBox">
+      <h3>Scan QR Pengajar</h3>
+
+      <div id="qr-reader"></div>
+
+      <button id="btnTutupQR" type="button">
+        Tutup Kamera
+      </button>
+    </div>
+  </div>
 
   <a
     class="tombol"
@@ -65,8 +123,110 @@
   </a>
 
   <script>
+    const frame = document.getElementById('appFrame');
+    const overlay = document.getElementById('qrOverlay');
+
+    let scannerPWA = null;
+    let qrDiproses = false;
+
+    window.addEventListener('message', function(event) {
+
+      if (event.source !== frame.contentWindow) return;
+
+      const data = event.data || {};
+
+      if (data.type === 'OPEN_QR_SCANNER') {
+        mulaiScannerPWA();
+      }
+
+      if (data.type === 'CLOSE_QR_SCANNER') {
+        hentikanScannerPWA();
+      }
+
+    });
+
+    async function mulaiScannerPWA() {
+
+      overlay.hidden = false;
+      qrDiproses = false;
+
+      try {
+
+        scannerPWA = new Html5Qrcode('qr-reader');
+
+        await scannerPWA.start(
+          { facingMode: 'environment' },
+          {
+            fps: 10,
+            qrbox: { width: 230, height: 230 }
+          },
+
+          function(teksQR) {
+
+            if (qrDiproses) return;
+
+            qrDiproses = true;
+
+            let token = teksQR.trim();
+
+            try {
+              const alamat = new URL(token);
+              token = alamat.searchParams.get('token') || token;
+            } catch(e) {
+              const cocok = token.match(/[?&]token=([^&#]+)/);
+
+              if (cocok) {
+                token = decodeURIComponent(cocok[1]);
+              }
+            }
+
+            frame.contentWindow.postMessage({
+              type: 'QR_SCANNED',
+              token: token
+            }, '*');
+
+            hentikanScannerPWA();
+
+          }
+        );
+
+      } catch(error) {
+
+        console.error('Kesalahan kamera:', error);
+
+        alert('Kamera gagal dibuka: ' + error.message);
+
+        hentikanScannerPWA();
+
+      }
+    }
+
+    async function hentikanScannerPWA() {
+
+      if (scannerPWA) {
+
+        try {
+          await scannerPWA.stop();
+          scannerPWA.clear();
+        } catch(e) {
+          console.log(e);
+        }
+
+        scannerPWA = null;
+      }
+
+      overlay.hidden = true;
+    }
+
+    document.getElementById('btnTutupQR')
+      .addEventListener('click', function() {
+
+        hentikanScannerPWA();
+
+      });
+
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function () {
+      window.addEventListener('load', function() {
         navigator.serviceWorker.register('./sw.js');
       });
     }
