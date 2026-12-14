@@ -1,236 +1,285 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <title>Absensi Pengajar Al-Bahjah</title>
+<title>Absensi Pengajar Al-Bahjah</title>
 
-  <meta name="theme-color" content="#166534">
+<meta name="theme-color" content="#166534">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://unpkg.com/html5-qrcode"></script>
 
-  <script src="https://unpkg.com/html5-qrcode"></script>
+<style>
+* {
+  box-sizing: border-box;
+}
 
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  font-family: Arial, sans-serif;
+}
 
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      font-family: Arial, sans-serif;
-      background: #f0fdf4;
-    }
+iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
 
-    iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
+/* LAYAR SCANNER */
 
-    .tombol {
-      position: fixed;
-      bottom: 15px;
-      right: 15px;
-      z-index: 10;
-      background: #166534;
-      color: white;
-      padding: 12px 16px;
-      border-radius: 10px;
-      text-decoration: none;
-      font-size: 13px;
-      box-shadow: 0 2px 8px #888;
-    }
+#qrOverlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: #000;
+  color: white;
+  padding: 20px;
+  overflow-y: auto;
+}
 
-    #qrOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 1000;
-      background: rgba(0,0,0,0.9);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-    }
+#qrOverlay.aktif {
+  display: block;
+}
 
-    #qrOverlay[hidden] {
-      display: none;
-    }
+.judul-scanner {
+  text-align: center;
+  font-size: 19px;
+  font-weight: bold;
+  margin: 15px 0;
+}
 
-    #qrBox {
-      background: white;
-      width: 100%;
-      max-width: 450px;
-      padding: 20px;
-      border-radius: 15px;
-      text-align: center;
-    }
+.petunjuk {
+  text-align: center;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
 
-    #qrBox h3 {
-      margin-bottom: 15px;
-      color: #166534;
-    }
+#qr-reader {
+  width: 100%;
+  max-width: 450px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+}
 
-    #qr-reader {
-      width: 100%;
-    }
+#btnTutupQR {
+  display: block;
+  width: 100%;
+  max-width: 450px;
+  margin: 25px auto;
+  padding: 16px;
+  border: none;
+  border-radius: 12px;
+  background: #dc2626;
+  color: white;
+  font-weight: bold;
+  font-size: 15px;
+}
 
-    #btnTutupQR {
-      margin-top: 15px;
-      background: #64748b;
-      color: white;
-      border: none;
-      padding: 12px 25px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-  </style>
+#pesanScanner {
+  text-align: center;
+  margin-top: 15px;
+  font-size: 13px;
+}
+</style>
 </head>
 
 <body>
 
-  <iframe
-    id="appFrame"
-    src="https://script.google.com/macros/s/AKfycbyI-txj8YCIsIcbs3D7QGOT2llYDIow6cnaRAJhjL5zKSdxFKTV-ZeccciUjYp7Qut9/exec"
-    allow="camera; geolocation"
-    allowfullscreen>
-  </iframe>
+<iframe
+  id="appFrame"
+  src="https://script.google.com/macros/s/AKfycbyI-txj8YCIsIcbs3D7QGOT2llYDIow6cnaRAJhjL5zKSdxFKTV-ZeccciUjYp7Qut9/exec"
+  allow="camera; geolocation"
+  allowfullscreen>
+</iframe>
 
-  <div id="qrOverlay" hidden>
-    <div id="qrBox">
-      <h3>Scan QR Pengajar</h3>
+<!-- LAYAR PEMINDAI QR -->
 
-      <div id="qr-reader"></div>
+<div id="qrOverlay">
 
-      <button id="btnTutupQR" type="button">
-        Tutup Kamera
-      </button>
-    </div>
+  <div class="judul-scanner">
+    SCAN QR CODE PENGAJAR
   </div>
 
-  <a
-    class="tombol"
-    href="https://script.google.com/macros/s/AKfycbyI-txj8YCIsIcbs3D7QGOT2llYDIow6cnaRAJhjL5zKSdxFKTV-ZeccciUjYp7Qut9/exec"
-    target="_blank">
-    Buka Aplikasi Langsung
-  </a>
+  <div class="petunjuk">
+    Arahkan kamera ke QR Code Pengajar Al-Bahjah
+  </div>
 
-  <script>
-    const frame = document.getElementById('appFrame');
-    const overlay = document.getElementById('qrOverlay');
+  <div id="qr-reader"></div>
 
-    let scannerPWA = null;
-    let qrDiproses = false;
+  <div id="pesanScanner"></div>
 
-    window.addEventListener('message', function(event) {
+  <button id="btnTutupQR" onclick="hentikanScannerPWA()">
+    TUTUP KAMERA
+  </button>
 
-      if (event.source !== frame.contentWindow) return;
+</div>
 
-      const data = event.data || {};
+<script>
 
-      if (data.type === 'OPEN_QR_SCANNER') {
-        mulaiScannerPWA();
-      }
+const frame = document.getElementById('appFrame');
+const overlay = document.getElementById('qrOverlay');
 
-      if (data.type === 'CLOSE_QR_SCANNER') {
-        hentikanScannerPWA();
-      }
+let scannerPWA = null;
+let scannerAktif = false;
+let qrDiproses = false;
 
-    });
 
-    async function mulaiScannerPWA() {
+// MENERIMA PERINTAH DARI APPS SCRIPT
 
-      overlay.hidden = false;
-      qrDiproses = false;
+window.addEventListener('message', function(event) {
 
-      try {
+  // Pastikan pesan berasal dari iframe aplikasi
+  if (event.source !== frame.contentWindow) {
+    return;
+  }
 
-        scannerPWA = new Html5Qrcode('qr-reader');
+  if (!event.data) return;
 
-        await scannerPWA.start(
-          { facingMode: 'environment' },
-          {
-            fps: 10,
-            qrbox: { width: 230, height: 230 }
-          },
+  if (event.data.type === 'OPEN_QR_SCANNER') {
+    mulaiScannerPWA();
+  }
 
-          function(teksQR) {
+  if (event.data.type === 'CLOSE_QR_SCANNER') {
+    hentikanScannerPWA();
+  }
 
-            if (qrDiproses) return;
+});
 
-            qrDiproses = true;
 
-            let token = teksQR.trim();
+// MEMBUKA KAMERA
 
-            try {
-              const alamat = new URL(token);
-              token = alamat.searchParams.get('token') || token;
-            } catch(e) {
-              const cocok = token.match(/[?&]token=([^&#]+)/);
+async function mulaiScannerPWA() {
 
-              if (cocok) {
-                token = decodeURIComponent(cocok[1]);
-              }
-            }
+  if (scannerAktif) return;
 
-            frame.contentWindow.postMessage({
-              type: 'QR_SCANNED',
-              token: token
-            }, '*');
+  overlay.classList.add('aktif');
 
-            hentikanScannerPWA();
+  document.getElementById('pesanScanner').textContent =
+    'Mengaktifkan kamera...';
 
-          }
-        );
+  qrDiproses = false;
 
-      } catch(error) {
+  try {
 
-        console.error('Kesalahan kamera:', error);
+    scannerPWA = new Html5Qrcode('qr-reader');
 
-        alert('Kamera gagal dibuka: ' + error.message);
+    await scannerPWA.start(
+      { facingMode: 'environment' },
+      {
+        fps: 10,
+        qrbox: {
+          width: 230,
+          height: 230
+        }
+      },
 
-        hentikanScannerPWA();
+      function(teksQR) {
 
-      }
-    }
+        if (qrDiproses) return;
 
-    async function hentikanScannerPWA() {
+        qrDiproses = true;
 
-      if (scannerPWA) {
+        let token = teksQR.trim();
 
+        // Jika QR berupa URL, ambil parameter token
         try {
-          await scannerPWA.stop();
-          scannerPWA.clear();
+
+          const alamat = new URL(token);
+
+          token = alamat.searchParams.get('token') || token;
+
         } catch(e) {
-          console.log(e);
+
+          const cocok = token.match(/[?&]token=([^&#]+)/);
+
+          if (cocok) {
+            token = decodeURIComponent(cocok[1]);
+          }
+
         }
 
-        scannerPWA = null;
-      }
-
-      overlay.hidden = true;
-    }
-
-    document.getElementById('btnTutupQR')
-      .addEventListener('click', function() {
+        // Kirim token ke Apps Script
+        frame.contentWindow.postMessage({
+          type: 'QR_SCANNED',
+          token: token
+        }, '*');
 
         hentikanScannerPWA();
 
+      }
+
+    );
+
+    scannerAktif = true;
+
+    document.getElementById('pesanScanner').textContent =
+      'Kamera aktif. Silakan scan QR Code.';
+
+  } catch(error) {
+
+    console.error('Kesalahan kamera:', error);
+
+    document.getElementById('pesanScanner').textContent =
+      'Kamera gagal dibuka: ' + error;
+
+    scannerPWA = null;
+    scannerAktif = false;
+
+  }
+
+}
+
+
+// MENUTUP KAMERA
+
+async function hentikanScannerPWA() {
+
+  if (scannerPWA && scannerAktif) {
+
+    try {
+      await scannerPWA.stop();
+      scannerPWA.clear();
+    } catch(error) {
+      console.log(error);
+    }
+
+  }
+
+  scannerPWA = null;
+  scannerAktif = false;
+  qrDiproses = false;
+
+  overlay.classList.remove('aktif');
+
+}
+
+
+// SERVICE WORKER
+
+if ('serviceWorker' in navigator) {
+
+  window.addEventListener('load', function() {
+
+    navigator.serviceWorker.register('./sw.js')
+      .catch(function(error) {
+        console.log('Service Worker:', error);
       });
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function() {
-        navigator.serviceWorker.register('./sw.js');
-      });
-    }
-  </script>
+  });
+
+}
+
+</script>
 
 </body>
 </html>
