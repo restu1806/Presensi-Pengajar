@@ -95,12 +95,15 @@ iframe {
 
 <body>
 
+<!-- APLIKASI APPS SCRIPT -->
+
 <iframe
   id="appFrame"
   src="https://script.google.com/macros/s/AKfycbyI-txj8YCIsIcbs3D7QGOT2llYDIow6cnaRAJhjL5zKSdxFKTV-ZeccciUjYp7Qut9/exec"
   allow="camera; geolocation"
   allowfullscreen>
 </iframe>
+
 
 <!-- LAYAR PEMINDAI QR -->
 
@@ -118,11 +121,14 @@ iframe {
 
   <div id="pesanScanner"></div>
 
-  <button id="btnTutupQR" onclick="hentikanScannerPWA()">
+  <button
+    id="btnTutupQR"
+    onclick="hentikanScannerPWA()">
     TUTUP KAMERA
   </button>
 
 </div>
+
 
 <script>
 
@@ -137,8 +143,6 @@ let qrDiproses = false;
 // MENERIMA PERINTAH DARI APPS SCRIPT
 
 window.addEventListener('message', function(event) {
-
-  // Pastikan pesan berasal dari iframe aplikasi
 
   if (!event.data) return;
 
@@ -171,7 +175,9 @@ async function mulaiScannerPWA() {
     scannerPWA = new Html5Qrcode('qr-reader');
 
     await scannerPWA.start(
+
       { facingMode: 'environment' },
+
       {
         fps: 10,
         qrbox: {
@@ -188,7 +194,8 @@ async function mulaiScannerPWA() {
 
         let token = teksQR.trim();
 
-        // Jika QR berupa URL, ambil parameter token
+        // MEMBACA TOKEN QR
+
         try {
 
           const alamat = new URL(token);
@@ -205,15 +212,33 @@ async function mulaiScannerPWA() {
 
         }
 
-        // Kirim token ke Apps Script
-       // Tutup kamera, lalu kirim token melalui URL
-hentikanScannerPWA().then(function() {
+        // MEMERIKSA TOKEN
 
-  frame.src =
-    'https://script.google.com/macros/s/AKfycbyI-txj8YCIsIcbs3D7QGOT2llYDIow6cnaRAJhjL5zKSdxFKTV-ZeccciUjYp7Qut9/exec?token='
-    + encodeURIComponent(token);
+        if (!token) {
 
-});
+          qrDiproses = false;
+
+          document.getElementById('pesanScanner').textContent =
+            'Token QR tidak ditemukan.';
+
+          return;
+
+        }
+
+        // MENGIRIM TOKEN KE APPS SCRIPT
+
+        frame.contentWindow.postMessage({
+
+          type: 'QR_SCANNED',
+          token: token
+
+        }, '*');
+
+        // MENUTUP KAMERA
+
+        hentikanScannerPWA();
+
+      }
 
     );
 
@@ -227,7 +252,7 @@ hentikanScannerPWA().then(function() {
     console.error('Kesalahan kamera:', error);
 
     document.getElementById('pesanScanner').textContent =
-      'Kamera gagal dibuka: ' + error;
+      'Kamera gagal dibuka: ' + error.message;
 
     scannerPWA = null;
     scannerAktif = false;
@@ -244,10 +269,14 @@ async function hentikanScannerPWA() {
   if (scannerPWA && scannerAktif) {
 
     try {
+
       await scannerPWA.stop();
       scannerPWA.clear();
+
     } catch(error) {
+
       console.log(error);
+
     }
 
   }
@@ -269,7 +298,9 @@ if ('serviceWorker' in navigator) {
 
     navigator.serviceWorker.register('./sw.js')
       .catch(function(error) {
+
         console.log('Service Worker:', error);
+
       });
 
   });
